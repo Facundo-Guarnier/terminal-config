@@ -1,22 +1,15 @@
 {
   "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
-  "final_space": true,
-  "version": 2,
   "blocks": [
     {
-      "newline": true,
-      "alignment": "left",
       "type": "prompt",
+      "alignment": "left",
       "segments": [
-        { 
-          "name": "Icono del OS y tipo de Shell",
-          "type": "os",
-          "style": "diamond",
-          "background": "#d75f00",
-          "foreground": "#f2f3f8",
+        {
           "properties": {
             "alpine": "\uf300",
             "arch": "\uf303",
+            "cache_duration": "none",
             "centos": "\uf304",
             "debian": "\uf306",
             "elementary": "\uf309",
@@ -32,152 +25,147 @@
             "windows": "\ue70f"
           },
           "leading_diamond": "\u256d\u2500\ue0b6",
-          "template": " {{ .Icon }} {{ .Shell }} "
+          "template": " {{ .Icon }} {{ .Shell }} ",
+          "foreground": "#f2f3f8",
+          "background": "#d75f00",
+          "type": "os",
+          "style": "diamond"
         },
-        
-        
         {
-          "name": "Nombre del usuario",
-          "type": "session",
-          "style": "powerline",
-          "background": "#e4e4e4",
+          "properties": {
+            "cache_duration": "none"
+          },
+          "template": " {{ .UserName }} ",
           "foreground": "#000000",
           "powerline_symbol": "\ue0b0",
-          "template": " {{ .UserName }} "
+          "background": "#e4e4e4",
+          "type": "session",
+          "style": "powerline"
         },
-        
-        
         {
-          "name": "Indicador de Git",
-          "type": "git",
-          "style": "powerline",
-          "powerline_symbol": "",
-          "background": "#aeae00",
-          "foreground": "#000000",
           "properties": {
+            "branch_ahead_icon": "\u2191",
+            "branch_behind_icon": "\u2193",
+            "branch_gone": "\u2262",
+            "branch_icon": " \ue0a0 ",
+            "branch_identical_icon": "\u2261",
+            "cache_duration": "none",
+            "cherry_pick_icon": "✓ ",
+            "color_background": true,
+            "commit_icon": "\u25b7 ",
             "display_stash_count": true,
-            "display_upstream_icon": true,
             "display_status": true,
             "display_status_detail": true,
-            "branch_icon": "  ",
-            "branch_identical_icon": "≡",
-            "branch_ahead_icon": "↑",
-            "branch_behind_icon": "↓",
-            "branch_gone": "≢",
-            "local_working_icon": "",
+            "display_upstream_icon": true,
             "local_staged_icon": "",
-            "stash_count_icon": "",
-            "commit_icon": "▷ ",
-            "tag_icon": "▶ ",
-            "rebase_icon": "Ɫ ",
-            "cherry_pick_icon": "✓ ",
-            "merge_icon": "◴ ",
+            "local_working_icon": "",
+            "merge_icon": "\u25f4 ",
             "no_commits_icon": "[no commits]",
-            "status_separator_icon": " │",
+            "rebase_icon": "\u2c62 ",
+            "stash_count_icon": "",
             "status_colors_enabled": true,
-            "color_background": true
-          }
+            "status_separator_icon": " \u2502",
+            "tag_icon": "\u25b6 "
+          },
+          "foreground": "#000000",
+          "powerline_symbol": "\ue0b0",
+          "background": "#aeae00",
+          "type": "git",
+          "style": "powerline"
         },
-        
-        
         {
-          "name": "Entorno virtual de Python",
-          "type": "python",
-          "style": "powerline",
-          "background": "#325b39",
+          "properties": {
+            "cache_duration": "none",
+            "display_mode": "environment",
+            "fetch_virtual_env": true,
+            "home_enabled": true
+          },
+          "template": " {{ if .Venv }}{{ .Venv }}{{ end }} ",
           "foreground": "#ffffff",
           "powerline_symbol": "\ue0b0",
+          "background": "#325b39",
+          "type": "python",
+          "style": "powerline"
+        },
+        {
           "properties": {
-              "display_mode": "environment",
-              "fetch_virtual_env": true,
-              "home_enabled": true
-          },
-          "template": " {{ if .Venv }}{{ .Venv }}{{ end }} "
-        },        
-        
-        
-        { 
-          "name": "Ruta actual",
-          "type": "path",
-          "style": "powerline",
-          "background": "#516BEB",
-          "foreground": "#f2f3f8",
-          "properties": {
-            "style": "agnoster_short",
-            "max_depth": 3,
+            "cache_duration": "none",
             "folder_icon": "\u2026",
-            "folder_separator_icon": " <transparent>\ue0b1</> "
+            "folder_separator_icon": " <transparent>\ue0b1</> ",
+            "max_depth": 3,
+            "style": "agnoster_short"
           },
-          "powerline_symbol": "\ue0b0",
           "trailing_diamond": "\ue0b4",
-          "template": " {{ .Path }} "
+          "template": " {{ .Path }} ",
+          "foreground": "#f2f3f8",
+          "powerline_symbol": "\ue0b0",
+          "background": "#516BEB",
+          "type": "path",
+          "style": "powerline"
         }
-      ]
+      ],
+      "newline": true
     },
-    
-    
     {
-      "alignment": "right",
       "type": "prompt",
+      "alignment": "right",
       "segments": [
         {
-          "name": "Uso de RAM",
-          "type": "sysinfo",
-          "style": "diamond",
-          "background": "#516BEB",
-          "foreground": "#ffffff",
+          "properties": {
+            "cache_duration": "none"
+          },
           "leading_diamond": "\ue0b6",
-          "template": "\ue266 RAM:{{ round .PhysicalPercentUsed .Precision }}% | {{ (div ((sub .PhysicalTotalMemory .PhysicalAvailableMemory)|float64) 1073741824.0) }}/{{ (div .PhysicalTotalMemory 1073741824.0) }}GB "
+          "template": "\ue266 RAM:{{ round .PhysicalPercentUsed .Precision }}% | {{ (div ((sub .PhysicalTotalMemory .PhysicalAvailableMemory)|float64) 1073741824.0) }}/{{ (div .PhysicalTotalMemory 1073741824.0) }}GB ",
+          "foreground": "#ffffff",
+          "background": "#516BEB",
+          "type": "sysinfo",
+          "style": "diamond"
         },
-        
-        
         {
-          "name": "Tiempo de ejecución",
+          "properties": {
+            "always_enabled": true,
+            "cache_duration": "none",
+            "style": "austin"
+          },
+          "template": "\uf252 {{ .FormattedMs }}<#585858> </>",
+          "foreground": "#000000",
+          "powerline_symbol": "\ue0b2",
+          "background": "#e4e4e4",
           "type": "executiontime",
           "style": "powerline",
-          "background": "#e4e4e4",
-          "foreground": "#000000",
-          "properties": {
-            "style": "austin",
-            "always_enabled": true
-          },
-          "invert_powerline": true,
-          "powerline_symbol": "\ue0b2",
-          "template": "\uf252 {{ .FormattedMs }}<#585858> </>"
+          "invert_powerline": true
         },
-        
-        
         {
-          "name": "Hora actual",
-          "type": "time",
-          "style": "diamond",
-          "background": "#d75f00",
-          "foreground": "#f2f3f8",
           "properties": {
+            "cache_duration": "none",
             "time_format": "15:04:05"
           },
-          "invert_powerline": true,
-          "trailing_diamond": "\ue0b4"
+          "trailing_diamond": "\ue0b4",
+          "foreground": "#f2f3f8",
+          "background": "#d75f00",
+          "type": "time",
+          "style": "diamond",
+          "invert_powerline": true
         }
-      
-      
       ]
     },
-    
-    
     {
-      "newline": true,
-      "alignment": "left",
       "type": "prompt",
+      "alignment": "left",
       "segments": [
         {
-          "name": "Símbolo de la raíz",
-          "type": "text",
+          "properties": {
+            "cache_duration": "none"
+          },
+          "template": "\u2570\u2500 {{ if .Root }}#{{else}}${{end}}",
           "foreground": "#d75f00",
-          "style": "plain",
-          "template": "\u2570\u2500 {{ if .Root }}#{{else}}${{end}}"
+          "type": "text",
+          "style": "plain"
         }
-      ]
+      ],
+      "newline": true
     }
-  ]
+  ],
+  "version": 3,
+  "final_space": true
 }

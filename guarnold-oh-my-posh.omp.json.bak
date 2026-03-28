@@ -1,0 +1,183 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "final_space": true,
+  "version": 2,
+  "blocks": [
+    {
+      "newline": true,
+      "alignment": "left",
+      "type": "prompt",
+      "segments": [
+        { 
+          "name": "Icono del OS y tipo de Shell",
+          "type": "os",
+          "style": "diamond",
+          "background": "#d75f00",
+          "foreground": "#f2f3f8",
+          "properties": {
+            "alpine": "\uf300",
+            "arch": "\uf303",
+            "centos": "\uf304",
+            "debian": "\uf306",
+            "elementary": "\uf309",
+            "fedora": "\uf30a",
+            "gentoo": "\uf30d",
+            "linux": "\ue712",
+            "macos": "\ue711",
+            "manjaro": "\uf312",
+            "mint": "\uf30f",
+            "opensuse": "\uf314",
+            "raspbian": "\uf315",
+            "ubuntu": "\uf31c",
+            "windows": "\ue70f"
+          },
+          "leading_diamond": "\u256d\u2500\ue0b6",
+          "template": " {{ .Icon }} {{ .Shell }} "
+        },
+        
+        
+        {
+          "name": "Nombre del usuario",
+          "type": "session",
+          "style": "powerline",
+          "background": "#e4e4e4",
+          "foreground": "#000000",
+          "powerline_symbol": "\ue0b0",
+          "template": " {{ .UserName }} "
+        },
+        
+        
+        {
+          "name": "Indicador de Git",
+          "type": "git",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "background": "#aeae00",
+          "foreground": "#000000",
+          "properties": {
+            "display_stash_count": true,
+            "display_upstream_icon": true,
+            "display_status": true,
+            "display_status_detail": true,
+            "branch_icon": "  ",
+            "branch_identical_icon": "≡",
+            "branch_ahead_icon": "↑",
+            "branch_behind_icon": "↓",
+            "branch_gone": "≢",
+            "local_working_icon": "",
+            "local_staged_icon": "",
+            "stash_count_icon": "",
+            "commit_icon": "▷ ",
+            "tag_icon": "▶ ",
+            "rebase_icon": "Ɫ ",
+            "cherry_pick_icon": "✓ ",
+            "merge_icon": "◴ ",
+            "no_commits_icon": "[no commits]",
+            "status_separator_icon": " │",
+            "status_colors_enabled": true,
+            "color_background": true
+          }
+        },
+        
+        
+        {
+          "name": "Entorno virtual de Python",
+          "type": "python",
+          "style": "powerline",
+          "background": "#325b39",
+          "foreground": "#ffffff",
+          "powerline_symbol": "\ue0b0",
+          "properties": {
+              "display_mode": "environment",
+              "fetch_virtual_env": true,
+              "home_enabled": true
+          },
+          "template": " {{ if .Venv }}{{ .Venv }}{{ end }} "
+        },        
+        
+        
+        { 
+          "name": "Ruta actual",
+          "type": "path",
+          "style": "powerline",
+          "background": "#516BEB",
+          "foreground": "#f2f3f8",
+          "properties": {
+            "style": "agnoster_short",
+            "max_depth": 3,
+            "folder_icon": "\u2026",
+            "folder_separator_icon": " <transparent>\ue0b1</> "
+          },
+          "powerline_symbol": "\ue0b0",
+          "trailing_diamond": "\ue0b4",
+          "template": " {{ .Path }} "
+        }
+      ]
+    },
+    
+    
+    {
+      "alignment": "right",
+      "type": "prompt",
+      "segments": [
+        {
+          "name": "Uso de RAM",
+          "type": "sysinfo",
+          "style": "diamond",
+          "background": "#516BEB",
+          "foreground": "#ffffff",
+          "leading_diamond": "\ue0b6",
+          "template": "\ue266 RAM:{{ round .PhysicalPercentUsed .Precision }}% | {{ (div ((sub .PhysicalTotalMemory .PhysicalAvailableMemory)|float64) 1073741824.0) }}/{{ (div .PhysicalTotalMemory 1073741824.0) }}GB "
+        },
+        
+        
+        {
+          "name": "Tiempo de ejecución",
+          "type": "executiontime",
+          "style": "powerline",
+          "background": "#e4e4e4",
+          "foreground": "#000000",
+          "properties": {
+            "style": "austin",
+            "always_enabled": true
+          },
+          "invert_powerline": true,
+          "powerline_symbol": "\ue0b2",
+          "template": "\uf252 {{ .FormattedMs }}<#585858> </>"
+        },
+        
+        
+        {
+          "name": "Hora actual",
+          "type": "time",
+          "style": "diamond",
+          "background": "#d75f00",
+          "foreground": "#f2f3f8",
+          "properties": {
+            "time_format": "15:04:05"
+          },
+          "invert_powerline": true,
+          "trailing_diamond": "\ue0b4"
+        }
+      
+      
+      ]
+    },
+    
+    
+    {
+      "newline": true,
+      "alignment": "left",
+      "type": "prompt",
+      "segments": [
+        {
+          "name": "Símbolo de la raíz",
+          "type": "text",
+          "foreground": "#d75f00",
+          "style": "plain",
+          "template": "\u2570\u2500 {{ if .Root }}#{{else}}${{end}}"
+        }
+      ]
+    }
+  ]
+}
