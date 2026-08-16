@@ -1,4 +1,6 @@
-# Tema personalizado de Oh-my-posh
+# oh-my-posh-theme
+
+Mi tema personalizado para [oh-my-posh](https://ohmyposh.dev/), con la fuente Nerd Font que necesita.
 
 <div align="center">
  <img src="https://github.com/Facundo-Guarnier/Tema-oh-my-posh/blob/main/ejemplo2.png" alt="Ejemplo" style="border-radius: 15px;">
