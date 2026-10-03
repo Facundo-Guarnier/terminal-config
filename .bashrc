@@ -1,8 +1,11 @@
 #---------- Guarnold -----------
-export OMP_CONFIGURE_SUDO=true
-export POWERLEVEL9K_MODE="awesome-fontconfig"
-export POWERLEVEL9K_AWESOME_FONT="/home/guarnold/Repositorios_GitHub/Tema-oh-my-posh/FiraCodeNerdFontMono-Regular.ttf"
-eval "$(oh-my-posh init bash --config /home/guarnold/Repositorios_GitHub/Tema-oh-my-posh/guarnold-oh-my-posh.omp.json)"
+#-- Oh-my-posh (el tema vive en el repo oh-my-posh-theme; ver su README)
+# Busca shell/omp.sh en: $OMP_THEME_DIR, el clon en el home, o D: montado en WSL / Git Bash.
+for _d in "${OMP_THEME_DIR:-}"           "$HOME/Repositorios_GitHub/tools/oh-my-posh-theme"           "/mnt/d/Repositorios_GitHub/tools/oh-my-posh-theme"           "/d/Repositorios_GitHub/tools/oh-my-posh-theme"; do
+  [ -f "$_d/shell/omp.sh" ] && . "$_d/shell/omp.sh" && break
+done
+unset _d
+#-- Oh-my-posh
 
 #-- Alias o atajos de comandos
 alias k='kubectl'
