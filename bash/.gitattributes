@@ -1,2 +1,0 @@
-# bash exige LF; con core.autocrlf=true (Windows) el checkout lo pasaria a CRLF y rompe en WSL/Linux.
-.bashrc text eol=lf

@@ -39,8 +39,8 @@ $ErrorActionPreference = 'Stop'
 
 $repo      = $PSScriptRoot
 $initFile  = Join-Path $repo 'shell\omp.ps1'
-$themeFile = Join-Path $repo 'guarnold-oh-my-posh.omp.json'
-$fontFile  = Join-Path $repo 'FiraCodeNerdFontMono-Regular.ttf'
+$themeFile = Join-Path $repo 'theme\guarnold-oh-my-posh.omp.json'
+$fontFile  = Join-Path $repo 'fonts\FiraCodeNerdFontMono-Regular.ttf'
 $fontFamily = 'FiraCode Nerd Font Mono'
 
 $beginMark = '#region guarnold-oh-my-posh'

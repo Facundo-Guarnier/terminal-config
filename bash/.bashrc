@@ -1,10 +1,9 @@
 #---------- Guarnold -----------
-#-- Oh-my-posh (el tema vive en el repo oh-my-posh-theme; ver su README)
-# Busca shell/omp.sh en: $OMP_THEME_DIR, el clon en el home, o D: montado en WSL / Git Bash.
-for _d in "${OMP_THEME_DIR:-}"           "$HOME/Repositorios_GitHub/tools/oh-my-posh-theme"           "/mnt/d/Repositorios_GitHub/tools/oh-my-posh-theme"           "/d/Repositorios_GitHub/tools/oh-my-posh-theme"; do
-  [ -f "$_d/shell/omp.sh" ] && . "$_d/shell/omp.sh" && break
-done
-unset _d
+#-- Oh-my-posh (el tema vive en este mismo repo: ../shell/omp.sh)
+# readlink -f resuelve el symlink: sirve aunque este archivo este enlazado como ~/.bashrc.
+_omp_init="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../shell/omp.sh"
+[ -f "$_omp_init" ] && . "$_omp_init"
+unset _omp_init
 #-- Oh-my-posh
 
 #-- Alias o atajos de comandos

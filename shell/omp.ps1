@@ -3,7 +3,7 @@
 # El instalador (install.ps1) deja esa linea; la ruta del tema se calcula desde ESTE archivo,
 # asi que mover o renombrar el repo solo obliga a volver a correr install.ps1.
 
-$ompTheme = Join-Path (Split-Path -Parent $PSScriptRoot) 'guarnold-oh-my-posh.omp.json'
+$ompTheme = Join-Path (Split-Path -Parent $PSScriptRoot) 'theme\guarnold-oh-my-posh.omp.json'
 
 $ompExe = (Get-Command oh-my-posh -ErrorAction SilentlyContinue).Source
 if (-not $ompExe) {

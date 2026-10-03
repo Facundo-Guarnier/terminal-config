@@ -6,7 +6,7 @@
 # Solo shells interactivos: un script o `bash -c` no necesita prompt.
 case $- in *i*) ;; *) return 0 ;; esac
 
-_omp_theme="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/guarnold-oh-my-posh.omp.json"
+_omp_theme="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/theme/guarnold-oh-my-posh.omp.json"
 
 _omp_bin="$(command -v oh-my-posh 2>/dev/null)"
 [ -z "$_omp_bin" ] && [ -x "$HOME/.local/bin/oh-my-posh" ] && _omp_bin="$HOME/.local/bin/oh-my-posh"

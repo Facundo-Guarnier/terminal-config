@@ -89,7 +89,7 @@ if [ "$UNINSTALL" -eq 1 ]; then
 fi
 
 # --- Prerrequisitos ------------------------------------------------------------------------
-for f in "$REPO/shell/omp.sh" "$REPO/guarnold-oh-my-posh.omp.json"; do
+for f in "$REPO/shell/omp.sh" "$REPO/theme/guarnold-oh-my-posh.omp.json"; do
   [ -f "$f" ] || { echo "ERROR: falta $f. Repo incompleto?" >&2; exit 1; }
 done
 

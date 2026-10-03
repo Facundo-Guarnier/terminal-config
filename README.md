@@ -1,22 +1,39 @@
-# oh-my-posh-theme
+# terminal-config
 
-Mi tema personalizado para [oh-my-posh](https://ohmyposh.dev/), con la fuente Nerd Font que necesita y
-scripts que lo dejan funcionando en PowerShell, WSL/Linux y Git Bash con un solo comando.
+Mi configuración de terminal en un solo repo: el tema de [oh-my-posh](https://ohmyposh.dev/), la Nerd Font
+que necesita, el `.bashrc` con mis alias, y scripts que lo dejan funcionando en PowerShell, WSL/Linux y
+Git Bash con un solo comando.
+
+> Este repo reemplaza a dos que iban siempre juntos: `oh-my-posh-theme` (antes `Tema-oh-my-posh`) y
+> `bashrc-config` (antes `Mi-bashrc`). El historial de ambos está acá.
 
 <div align="center">
- <img src="ejemplo2.png" alt="Ejemplo del prompt" style="border-radius: 15px;">
+ <img src="docs/preview.png" alt="Ejemplo del prompt" style="border-radius: 15px;">
 </div>
 
 ## Qué incluye
 
-| Archivo | Para qué sirve |
+| Ruta | Para qué sirve |
 |---|---|
-| `guarnold-oh-my-posh.omp.json` | El tema (formato de configuración v3). |
-| `FiraCodeNerdFontMono-Regular.ttf` | La fuente. Sin una Nerd Font los íconos se ven como cuadrados. |
+| `theme/guarnold-oh-my-posh.omp.json` | El tema (configuración v3). |
+| `fonts/FiraCodeNerdFontMono-Regular.ttf` | La fuente. Sin una Nerd Font los íconos se ven como cuadrados. |
 | `shell/omp.ps1` | Arranque de oh-my-posh para PowerShell. Calcula la ruta del tema desde su propia ubicación. |
 | `shell/omp.sh` | Lo mismo para bash (WSL, Linux, Git Bash). |
-| `install.ps1` | Instalador para Windows / PowerShell. |
-| `install.sh` | Instalador para bash. |
+| `bash/.bashrc` | `.bashrc` completo: carga el tema + alias (kubectl, git, navegación). |
+| `install.ps1` / `install.sh` | Instaladores para PowerShell / bash. |
+
+## Cómo se ve el prompt
+
+`╭─ <SO shell> <usuario> <repo> <rama> <estado git> <ruta corta>` … `<RAM usada/total GB> <hora>`
+y en la línea de abajo `╰─ $`. Decisiones de diseño, pensadas para terminales chicas:
+
+- **Repo + rama** en el segmento de git (`terminal-config  main ↑1 ~2`), y la ruta solo muestra los
+  últimos 2 niveles (el repo ya está a la vista).
+- **RAM solo en GB** (`27/31GB`), sin porcentaje.
+- **Tiempo de ejecución solo si el comando tardó más de 500 ms**; la hora sin segundos.
+- Los segmentos vacíos (venv de Python fuera de un entorno, git fuera de un repo) no ocupan lugar.
+- Con un repo muy sucio el segmento de git se alarga (`~7 ~3 -5`); es la parte que más crece. Si hace falta
+  más compacto: sacar `{{ .Staging.String }}` o el nombre del shell (`{{ .Shell }}`) en el tema.
 
 ## Instalación rápida
 
@@ -26,9 +43,9 @@ pueden correr cuantas veces haga falta.
 **PowerShell (Windows)**
 
 ```powershell
-.\install.ps1                  # PowerShell 7
+.\install.ps1                      # PowerShell 7
 .\install.ps1 -WindowsPowerShell   # además, Windows PowerShell 5.1 (por defecto no se toca)
-.\install.ps1 -WhatIf          # muestra qué haría sin hacerlo
+.\install.ps1 -WhatIf              # muestra qué haría sin hacerlo
 ```
 
 Instala `oh-my-posh` (winget) y `Terminal-Icons` si faltan, instala la fuente si no está, y deja un bloque
@@ -40,9 +57,20 @@ en tu `$PROFILE`. Antes de modificar el profile guarda un backup al lado (`...ps
 ./install.sh
 ```
 
-En Linux/WSL descarga el binario de oh-my-posh a `~/.local/bin` si falta. En Git Bash no lo instala (usa el
-de Windows). Deja un bloque en `~/.bashrc` (backup incluido) y, si hace falta, crea `~/.bash_profile` para que
-Git Bash cargue el `.bashrc`.
+En Linux/WSL descarga el binario de oh-my-posh a `~/.local/bin` (verifica el sha256 contra el publicado en la
+release) si falta. En Git Bash no lo instala (usa el de Windows). Deja un bloque en `~/.bashrc` (backup
+incluido) y, si hace falta, crea `~/.bash_profile` para que Git Bash cargue el `.bashrc`.
+
+**Alternativa para bash: usar el `.bashrc` del repo completo** (con los alias) en vez de agregar un bloque
+a tu `~/.bashrc`:
+
+```bash
+cp ~/.bashrc ~/.bashrc.bak
+ln -sf "$(pwd)/bash/.bashrc" ~/.bashrc
+```
+
+Funciona aunque esté enlazado: encuentra `shell/omp.sh` resolviendo el symlink. Con esta opción **no** hay que
+correr `install.sh` (de hecho se niega a escribir a través de un symlink).
 
 **Un paso manual que no se puede automatizar:** en Windows Terminal, *Configuración → Valores
 predeterminados → Apariencia → Tipo de fuente* → `FiraCode Nerd Font Mono`. La fuente la dibuja Windows
@@ -54,8 +82,8 @@ dentro de WSL). Después, cerrar y abrir la terminal.
 ## Cómo funciona
 
 ```
-$PROFILE  ──►  shell/omp.ps1  ──►  guarnold-oh-my-posh.omp.json
-~/.bashrc ──►  shell/omp.sh   ──►  guarnold-oh-my-posh.omp.json
+$PROFILE  ──►  shell/omp.ps1  ──►  theme/guarnold-oh-my-posh.omp.json
+~/.bashrc ──►  shell/omp.sh   ──►  theme/guarnold-oh-my-posh.omp.json
  (1 línea)      (la lógica)          (la ruta se calcula desde omp.*)
 ```
 
@@ -73,19 +101,22 @@ Los extras que carga `omp.ps1` junto al prompt: el módulo `Terminal-Icons` (íc
 
 ## Versiones
 
-- Probado con **oh-my-posh 24.8.0** (Windows, instalado con winget, y el mismo binario en WSL).
-  `install.sh` descarga esa versión fija (variable `OMP_VERSION`, se puede sobrescribir) para que
-  Windows y Linux rendericen igual. El tema es formato v3.
-- Existen versiones más nuevas de oh-my-posh. Subir de versión conviene hacerlo en las dos plataformas a la
-  vez y verificando el tema con `oh-my-posh print primary --config guarnold-oh-my-posh.omp.json`.
+- Probado con **oh-my-posh 31.4.0** (Windows, instalado con winget como paquete MSIX, y el mismo binario
+  en WSL). `install.sh` descarga esa versión fija (variable `OMP_VERSION`, se puede sobrescribir) para que
+  Windows y Linux rendericen igual. El tema es formato v3; la 31.4.0 lo lee sin migrar.
+- **Para subir de versión:** en Windows, `winget upgrade` falla si cambió el tipo de instalador
+  (`Se encontró una versión más reciente, pero la tecnología de instalación es diferente`): hay que
+  `winget uninstall --id JanDeDobbeleer.OhMyPosh` y después `winget install --id JanDeDobbeleer.OhMyPosh -s winget`.
+  Después actualizar `OMP_VERSION` en `install.sh`, correrlo, y verificar el tema con
+  `oh-my-posh print primary --config theme/guarnold-oh-my-posh.omp.json`.
 - PowerShell 7.x; Windows PowerShell 5.1 funciona con `-WindowsPowerShell`.
 
 ## Solución de problemas
 
 **El prompt dice `CONFIG ERROR` o sale un prompt por defecto.**
-El profile apunta a un tema que ya no existe, casi siempre porque se renombró o movió el repo (pasó cuando
-`Tema-oh-my-posh` pasó a `oh-my-posh-theme`). Correr `install.ps1` / `install.sh` de nuevo. Para verificar:
-`oh-my-posh print primary --config <ruta>\guarnold-oh-my-posh.omp.json`.
+El profile apunta a un tema que ya no existe, casi siempre porque se renombró o movió el repo. Correr
+`install.ps1` / `install.sh` de nuevo. Para verificar:
+`oh-my-posh print primary --config <ruta>\theme\guarnold-oh-my-posh.omp.json`.
 
 **Cuadrados o signos `?` en lugar de íconos.**
 La terminal no está usando la Nerd Font. Revisar el paso manual de arriba. En VS Code, la fuente del
@@ -94,17 +125,17 @@ terminal integrado es independiente: `terminal.integrated.fontFamily` → `FiraC
 **`oh-my-posh no está instalado` al abrir la terminal.**
 Windows: `winget install JanDeDobbeleer.OhMyPosh -s winget`. WSL/Linux: correr `./install.sh`.
 Si `install.sh` avisa que no pudo descargar, bajar el binario `posh-linux-amd64` de la
-[release](https://github.com/JanDeDobbeleer/oh-my-posh/releases) de esa versión, copiarlo a
-`~/.local/bin/oh-my-posh` y darle `chmod +x`.
+[release](https://github.com/JanDeDobbeleer/oh-my-posh/releases) de esa versión, verificar su sha256 contra
+`checksums.txt`, copiarlo a `~/.local/bin/oh-my-posh` y darle `chmod +x`.
 
 **En WSL la descarga falla con `Could not resolve host`.**
-No es del tema: la distro no tiene red. Con WSL en modo *bridged* es un problema conocido (DNS o switch de
-Hyper-V); está documentado en el hub, nota `entorno_wsl_bridged.md`. Mientras tanto, usar el paso manual de
-arriba para el binario.
+No es de este repo: la distro no tiene red (con WSL en modo *bridged* es un problema conocido de DNS o del
+switch de Hyper-V; está documentado en el hub, nota `entorno_wsl_bridged.md`). Usar el paso manual de arriba
+para el binario.
 
-**El `.bashrc` es un symlink y `install.sh` se niega a tocarlo.**
-Es a propósito: escribir a través del symlink modificaría el repo al que apunta. Ese archivo (p. ej. el de
-`bashrc-config`) tiene que traer su propia carga del tema, o usá `--bashrc <archivo>`.
+**`install.sh` se niega a tocar `~/.bashrc` porque es un symlink.**
+Es a propósito: escribir a través del symlink modificaría el archivo del repo al que apunta. Si el symlink
+apunta a `bash/.bashrc` ya trae la carga del tema; si no, usar `--bashrc <archivo>`.
 
 **Git Bash no muestra el tema.**
 Windows Terminal puede tener un perfil que arranca bash con `--init-file ...`, que **saltea `~/.bashrc`**.
@@ -112,9 +143,11 @@ Usar el perfil "Git Bash" que Windows Terminal genera solo (sin esa opción).
 
 **Abrir la terminal tarda más de 1 segundo.**
 Medido en esta máquina (PowerShell 7, mediana de 5 corridas): pwsh pelado ≈ 240 ms; el profile completo ≈
-1,5 s. Reparto aproximado del exceso: init de oh-my-posh ≈ 390 ms, `Terminal-Icons` ≈ 470 ms, módulo
-`Microsoft.WinGet.CommandNotFound` ≈ 455 ms, perfil de Chocolatey ≈ 280 ms. Los tres últimos son
-módulos que se cargan al inicio; si el arranque molesta, ahí hay ganancia (comentar el que no uses).
+1,5 s. De ese exceso, oh-my-posh pesa ≈ 150 ms con el proceso ya caliente (arranque del exe ≈ 55 ms +
+generar el script ≈ 70 ms; cachear el script **no ayuda**, se midió: da lo mismo). El resto son módulos
+que se cargan al inicio y que no son de este repo: `Terminal-Icons` ≈ 430 ms, `Microsoft.WinGet.CommandNotFound`
+≈ 460 ms, perfil de Chocolatey ≈ 290 ms. Si el arranque molesta, ahí hay ganancia (comentar el que no uses).
+Renderizar el prompt en sí cuesta ≈ 65 ms (el segmento de git, ≈ 50 ms, es el más caro).
 
 ## Editar el tema
 
@@ -124,13 +157,15 @@ RAM...). Documentación de referencia: <https://ohmyposh.dev/docs/configuration/
 cambio sin abrir otra terminal:
 
 ```powershell
-oh-my-posh print primary --shell pwsh --config .\guarnold-oh-my-posh.omp.json
+oh-my-posh print primary --shell pwsh --config .\theme\guarnold-oh-my-posh.omp.json
+oh-my-posh print primary --shell pwsh --config .\theme\guarnold-oh-my-posh.omp.json --terminal-width 60
 ```
 
-El archivo viejo `guarnold-oh-my-posh.omp.json.bak` (formato v2) se eliminó: está en el historial de git.
+(La segunda simula una terminal angosta.) El archivo viejo `.omp.json.bak` (formato v2) se eliminó: está en
+el historial de git.
 
-## Nombres
+## Historial y nombres
 
-La carpeta local es `oh-my-posh-theme`, pero el repo en GitHub todavía se llama `Tema-oh-my-posh` (el
-remoto `origin` apunta al nombre anterior `oh-my-posh`, que GitHub redirige). Ver `NOMENCLATURA.md` en
-`guarnold-hub`.
+Este repo se llamó antes `Tema-oh-my-posh` / `oh-my-posh-theme` y absorbió a `Mi-bashrc` / `bashrc-config`
+(con `git subtree`, el historial de ese repo quedó bajo `bash/`). Los links viejos de GitHub del primero
+redirigen solos.
