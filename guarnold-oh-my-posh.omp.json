@@ -47,7 +47,7 @@
             "branch_ahead_icon": "\u2191",
             "branch_behind_icon": "\u2193",
             "branch_gone": "\u2262",
-            "branch_icon": " \ue0a0 ",
+            "branch_icon": "\ue0a0 ",
             "branch_identical_icon": "\u2261",
             "cache_duration": "none",
             "cherry_pick_icon": "✓ ",
@@ -67,6 +67,7 @@
             "status_separator_icon": " \u2502",
             "tag_icon": "\u25b6 "
           },
+          "template": " {{ .RepoName }} {{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }}{{ if .Staging.Changed }} \uf046 {{ .Staging.String }}{{ end }}{{ if gt .StashCount 0 }} \ueb4b {{ .StashCount }}{{ end }} ",
           "foreground": "#000000",
           "powerline_symbol": "\ue0b0",
           "background": "#aeae00",
@@ -92,7 +93,7 @@
             "cache_duration": "none",
             "folder_icon": "\u2026",
             "folder_separator_icon": " <transparent>\ue0b1</> ",
-            "max_depth": 3,
+            "max_depth": 2,
             "style": "agnoster_short"
           },
           "trailing_diamond": "\ue0b4",
@@ -115,7 +116,7 @@
             "cache_duration": "none"
           },
           "leading_diamond": "\ue0b6",
-          "template": "\ue266 RAM:{{ round .PhysicalPercentUsed .Precision }}% | {{ (div ((sub .PhysicalTotalMemory .PhysicalAvailableMemory)|float64) 1073741824.0) }}/{{ (div .PhysicalTotalMemory 1073741824.0) }}GB ",
+          "template": "\ue266 {{ (div ((sub .PhysicalTotalMemory .PhysicalAvailableMemory)|float64) 1073741824.0) }}/{{ (div .PhysicalTotalMemory 1073741824.0) }}GB ",
           "foreground": "#ffffff",
           "background": "#516BEB",
           "type": "sysinfo",
@@ -123,7 +124,8 @@
         },
         {
           "properties": {
-            "always_enabled": true,
+            "always_enabled": false,
+            "threshold": 500,
             "cache_duration": "none",
             "style": "austin"
           },
@@ -138,7 +140,7 @@
         {
           "properties": {
             "cache_duration": "none",
-            "time_format": "15:04:05"
+            "time_format": "15:04"
           },
           "trailing_diamond": "\ue0b4",
           "foreground": "#f2f3f8",

@@ -120,6 +120,7 @@ foreach ($f in $initFile, $themeFile) {
 }
 
 if (-not (Get-Command oh-my-posh -ErrorAction SilentlyContinue) -and
+    -not (Test-Path (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\oh-my-posh.exe')) -and
     -not (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\oh-my-posh\bin\oh-my-posh.exe'))) {
     if (Get-Command winget -ErrorAction SilentlyContinue) {
         if ($PSCmdlet.ShouldProcess('JanDeDobbeleer.OhMyPosh', 'winget install')) {

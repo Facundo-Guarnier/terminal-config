@@ -8,8 +8,12 @@ $ompTheme = Join-Path (Split-Path -Parent $PSScriptRoot) 'guarnold-oh-my-posh.om
 $ompExe = (Get-Command oh-my-posh -ErrorAction SilentlyContinue).Source
 if (-not $ompExe) {
     # winget lo instala por usuario y a veces el PATH de la sesion aun no lo ve
-    $fallback = Join-Path $env:LOCALAPPDATA 'Programs\oh-my-posh\bin\oh-my-posh.exe'
-    if (Test-Path $fallback) { $ompExe = $fallback }
+    # (>= 25: alias MSIX en WindowsApps; version vieja: Programs\oh-my-posh\bin)
+    foreach ($fallback in @(
+            (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\oh-my-posh.exe'),
+            (Join-Path $env:LOCALAPPDATA 'Programs\oh-my-posh\bin\oh-my-posh.exe'))) {
+        if (Test-Path $fallback) { $ompExe = $fallback; break }
+    }
 }
 
 if (-not $ompExe) {

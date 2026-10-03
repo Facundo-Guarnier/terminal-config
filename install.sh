@@ -14,7 +14,7 @@ set -euo pipefail
 
 # Version de oh-my-posh que se descarga en Linux/WSL. Es la misma que corre en Windows con este
 # tema; subirla de a una vez en las dos plataformas (README -> "Versiones").
-OMP_VERSION="${OMP_VERSION:-24.8.0}"
+OMP_VERSION="${OMP_VERSION:-31.4.0}"
 
 BEGIN_MARK='#region guarnold-oh-my-posh'
 END_MARK='#endregion guarnold-oh-my-posh'
@@ -106,17 +106,22 @@ else
     aarch64|arm64) arch=arm64 ;;
     *) echo "ERROR: arquitectura $(uname -m) sin binario conocido; instalar a mano." >&2; exit 1 ;;
   esac
-  url="https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v${OMP_VERSION}/posh-linux-${arch}"
+  base="https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v${OMP_VERSION}"
+  url="$base/posh-linux-${arch}"
   step "descargando oh-my-posh v${OMP_VERSION} (${arch}) a ~/.local/bin ..."
   mkdir -p "$HOME/.local/bin"
-  if curl -fsSL "$url" -o "$HOME/.local/bin/oh-my-posh.tmp"; then
-    chmod +x "$HOME/.local/bin/oh-my-posh.tmp"
-    mv "$HOME/.local/bin/oh-my-posh.tmp" "$HOME/.local/bin/oh-my-posh"
+  tmp_bin="$HOME/.local/bin/oh-my-posh.tmp"
+  if curl -fsSL "$url" -o "$tmp_bin" \
+     && expected="$(curl -fsSL "$base/checksums.txt" | awk -v f="posh-linux-${arch}" '$2 == f || $2 == "*" f {print $1}')" \
+     && [ -n "$expected" ] && [ "$(sha256sum "$tmp_bin" | cut -d' ' -f1)" = "$expected" ]; then
+    chmod +x "$tmp_bin"
+    mv "$tmp_bin" "$HOME/.local/bin/oh-my-posh"
+    step "checksum sha256 verificado"
   else
     # Sin red (en WSL bridged pasa si falla el DNS) no abortamos: el bloque igual se escribe y
     # omp.sh avisa "oh-my-posh no esta instalado" hasta que el binario exista.
-    rm -f "$HOME/.local/bin/oh-my-posh.tmp"
-    echo "AVISO: no pude descargar $url" >&2
+    rm -f "$tmp_bin"
+    echo "AVISO: no pude descargar o verificar $url" >&2
     echo "       Bajalo por otro medio a ~/.local/bin/oh-my-posh (chmod +x) y no hace falta repetir esto." >&2
   fi
 fi
