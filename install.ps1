@@ -51,7 +51,7 @@ function Write-Step($msg) { Write-Host "  $msg" }
 # --- Bloque gestionado ---------------------------------------------------------------------
 function Get-ManagedBlock {
     @(
-        "$beginMark (gestionado por oh-my-posh-theme\install.ps1 - no editar a mano)"
+        "$beginMark (gestionado por terminal-config\install.ps1 - no editar a mano)"
         ". '$initFile'"
         $endMark
     ) -join "`n"
@@ -106,7 +106,7 @@ else {
     }
 }
 
-Write-Host "oh-my-posh-theme: $(if ($Uninstall) { 'desinstalando' } else { 'instalando' })"
+Write-Host "terminal-config: $(if ($Uninstall) { 'desinstalando' } else { 'instalando' })"
 
 if ($Uninstall) {
     foreach ($t in $targets) { Update-Profile $t $true }

@@ -1,5 +1,5 @@
 # Init de oh-my-posh para PowerShell. Se carga (dot-source) desde $PROFILE:
-#     . 'D:\...\oh-my-posh-theme\shell\omp.ps1'
+#     . 'D:\...\terminal-config\shell\omp.ps1'
 # El instalador (install.ps1) deja esa linea; la ruta del tema se calcula desde ESTE archivo,
 # asi que mover o renombrar el repo solo obliga a volver a correr install.ps1.
 

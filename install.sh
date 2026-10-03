@@ -42,7 +42,7 @@ case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) IS_WINDOWS=1 ;; esac
 
 # --- Bloque gestionado ---------------------------------------------------------------------
 managed_block() {
-  printf '%s (gestionado por oh-my-posh-theme/install.sh - no editar a mano)\n' "$BEGIN_MARK"
+  printf '%s (gestionado por terminal-config/install.sh - no editar a mano)\n' "$BEGIN_MARK"
   printf "[ -f '%s/shell/omp.sh' ] && . '%s/shell/omp.sh'\n" "$REPO" "$REPO"
   printf '%s\n' "$END_MARK"
 }
@@ -80,7 +80,7 @@ update_bashrc() {
   rm -f "$tmp"
 }
 
-echo "oh-my-posh-theme: $([ "$UNINSTALL" -eq 1 ] && echo desinstalando || echo instalando)"
+echo "terminal-config: $([ "$UNINSTALL" -eq 1 ] && echo desinstalando || echo instalando)"
 
 if [ "$UNINSTALL" -eq 1 ]; then
   update_bashrc "$BASHRC"

@@ -1,5 +1,5 @@
 # Init de oh-my-posh para bash (WSL, Linux, Git Bash). Se carga con `source` desde ~/.bashrc:
-#     source '/ruta/a/oh-my-posh-theme/shell/omp.sh'
+#     source '/ruta/a/terminal-config/shell/omp.sh'
 # El instalador (install.sh) deja esa linea; la ruta del tema se calcula desde ESTE archivo,
 # asi que mover o renombrar el repo solo obliga a volver a correr install.sh.
 
