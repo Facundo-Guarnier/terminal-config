@@ -124,8 +124,7 @@
         },
         {
           "properties": {
-            "always_enabled": false,
-            "threshold": 500,
+            "always_enabled": true,
             "cache_duration": "none",
             "style": "austin"
           },
