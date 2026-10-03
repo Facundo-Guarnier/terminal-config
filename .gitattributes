@@ -1,0 +1,7 @@
+# Los scripts de bash se ejecutan en Linux/WSL: con CRLF fallan ("\r: command not found").
+# core.autocrlf=true (Windows) los convertiria al hacer checkout.
+*.sh   text eol=lf
+*.json text eol=lf
+*.ps1  text eol=lf
+*.ttf  binary
+*.png  binary
