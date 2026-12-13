@@ -7,27 +7,62 @@ Setup de terminal del owner en un solo repo: tema oh-my-posh + Nerd Font + `.bas
 **Stack:** JSON (oh-my-posh), PowerShell, Bash
 **Dueño:** personal
 
-> La metodología completa todavía no está instalada acá (plantilla: `guarnold-hub/base-proyectos/`).
-> Hasta entonces, este archivo y `README.md` son todo el contexto del repo.
+> Del flujo de la plantilla (`guarnold-hub/base-proyectos/`) están instalados el bloque común y las skills; el resto (`SPEC.md`, `plans/`) todavía no. Este archivo y `README.md` son el contexto del repo.
 
 ## Antes de empezar
 
 Leer `.agents/memory/learnings.md`: aprendizajes de sesiones anteriores de este repo (único lugar; no se duplican acá).
 
-## Reglas duras
+<!-- flujo-comun:inicio -->
+## Flujo de trabajo común
 
-- **Git**: el agente commitea en `dev`. `main` es producción: entra solo por PR desde `dev` y el merge lo autoriza el owner. Nunca un commit directo a `main`. El agente no hace `git push` a `main`, ni a `dev` sin que el owner lo pida o el flujo lo necesite; el owner pushea por su cuenta (no se le recuerda, y antes de afirmar `ahead`/`behind` se hace `git fetch`).
-- **PR**: se abre solo cuando el owner pide el merge y lo siguiente es mergearlo. Un PR abierto corre GitHub Actions en cada push a `dev` y los minutos son limitados: un PR que queda esperando los gasta sin motivo. No se abre «para ir adelantando» ni «para que quede listo».
-- Staging explícito: `git add <archivo>`, nunca `git add -A` ni `git add .`.
-- **Listo** = compila + lint limpio (donde esté configurado) + tests en verde (donde existan), ejecutados de verdad. Si algo falla, se reporta la salida real. Nunca `--no-verify` para esquivar un hook.
-- **Docker corre en el server, no en esta PC.** La base local de Supabase se usa con `supa <cmd>` (mismos argumentos que `supabase`); nunca `supabase start`, `npx supabase`, `docker exec` local ni Docker Desktop.
-- **Tareas**: todas en GuarNote, por el MCP `guarnote`, con el `project_id` de este repo en **cada** llamada (sección «Tareas → GuarNote»). Las carga la sesión principal; un subagente devuelve los pendientes en su informe. Si el MCP falla, se anota en `.borrador-guarnote.md` y se sigue trabajando.
-- **Plan primero** para cualquier cambio no trivial: toca la base, permisos, varios archivos o cambia comportamiento.
-- **Agentes de verificación** (buscar huecos o contradicciones): preguntar al owner solo antes de un barrido grande o caro (muchos agentes, Ultracode, workflow grande). Revisiones normales: sin preguntar.
-- **Autonomía**: terminar el trabajo hasta que quede bien; no preguntar «¿sigo?» ni pedir permiso para lo básico; preguntar solo decisiones reales.
-- Todo lo propio, en español.
+Este bloque es idéntico en todos los repos del owner: se copia literal desde la plantilla del hub y `tools/verificar-agentes.mjs` lo compara. Lo propio de cada proyecto va fuera de él.
+
+### Git
+
+- Los commits van en `dev`, con staging explícito (`git add <archivo>`, nunca `git add -A` ni `git add .`) y solo cuando la tarea está completa y verificada.
+- `main` es producción: entra solo por PR desde `dev`, y el merge lo autoriza el owner para ese PR puntual. Nunca un commit ni un push directo a `main`. El agente tampoco hace `git push` a `dev` si el owner no lo pidió.
+- El PR se abre solo cuando el owner pide el merge y lo siguiente es mergearlo. Un PR abierto corre GitHub Actions en cada push a `dev` y los minutos son limitados: no se abre «para ir adelantando».
+- Nunca `--no-verify` para esquivar un hook.
+
+### Supabase
+
+- **Producción** se lee por el MCP de solo lectura y un agente nunca escribe en ella: los cambios llegan por el despliegue (CI al mergear a `main`).
+- **Desarrollo y tests** corren contra la base local, en el Docker del server, con `supa <cmd>` (mismos argumentos que `supabase`; usarlo no requiere permiso).
+- Nunca `supabase start`, `npx supabase <cmd>`, `docker exec` local ni Docker Desktop. En CI sí se usa `supabase`: ahí Docker es el del runner.
+- Si el repo todavía no tiene el MCP configurado, no se toca prod y las migraciones quedan como archivo.
+
+### Tareas
+
+- Las tareas viven en GuarNote, por el MCP `guarnote`, con el `project_id` del repo en cada llamada (sección «Tareas → GuarNote»). Las carga la sesión principal; un subagente devuelve los pendientes en su informe.
+- Si el MCP falla, se anota en `.borrador-guarnote.md`, se sigue trabajando y se avisa al owner.
+
+### Estilo de trabajo
+
+- Se termina el trabajo sin pedir permiso para lo básico: nada de «¿sigo?».
+- Las decisiones reales se le preguntan al owner como opción múltiple en el chat, con la opción recomendada primero.
+- Se cuestiona el pedido antes de ejecutarlo cuando hay un problema, una contradicción con lo ya decidido o una alternativa claramente mejor.
+- Plan primero para todo cambio no trivial: toca la base, permisos, varios archivos o cambia comportamiento.
+- Se reportan salidas reales de lo ejecutado, nunca «debería andar».
+
+### Listo
+
+Una tarea está lista cuando compila, el lint pasa (donde esté configurado) y los tests pasan (donde existan), los tres ejecutados de verdad. Si algo falla, se reporta la salida real.
+
+### Diseño
+
+Cada app tiene su propio diseño, definido en `docs/diseno.md` del repo. No se impone uno común ni se toca la estética sin que el owner lo pida.
+<!-- flujo-comun:fin -->
 
 Detalle de la forma de trabajo, en el hub (repo hermano `guarnold-hub`; si no está en esta máquina, alcanzan las reglas de este archivo): `guarnold-hub/base-proyectos/docs/reglas-de-trabajo.md`, `guarnold-hub/base-proyectos/docs/guides/tareas-en-guarnote.md`, `guarnold-hub/base-proyectos/docs/principles/trabajo-con-varios-agentes.md` y `guarnold-hub/docs/docker-en-el-server.md`.
+
+## Reglas duras
+
+- **Agentes de verificación** (buscar huecos o contradicciones): una revisión normal se lanza sin preguntar; preguntar al owner solo antes de un barrido grande o caro (muchos agentes, Ultracode, workflow grande).
+
+## Idioma
+
+Todo lo propio del repo, en español.
 
 ## Contexto
 
