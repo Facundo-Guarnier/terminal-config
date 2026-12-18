@@ -21,8 +21,10 @@ Este bloque es idéntico en todos los repos del owner: se copia literal desde la
 ### Git
 
 - Los commits van en `dev`, con staging explícito (`git add <archivo>`, nunca `git add -A` ni `git add .`) y solo cuando la tarea está completa y verificada.
-- `main` es producción: entra solo por PR desde `dev`, y el merge lo autoriza el owner para ese PR puntual. Nunca un commit ni un push directo a `main`. El agente tampoco hace `git push` a `dev` si el owner no lo pidió.
+- `main` es producción: entra solo por PR desde `dev`, y el merge lo autoriza el owner para ese PR puntual. Nunca un commit ni un push directo a `main`.
+- Con la tarea completa y verificada, el agente commitea y pushea a `dev` (o a la rama de trabajo que corresponda) sin esperar que se lo pidan; nunca a `main`.
 - El PR se abre solo cuando el owner pide el merge y lo siguiente es mergearlo. Un PR abierto corre GitHub Actions en cada push a `dev` y los minutos son limitados: no se abre «para ir adelantando».
+- Antes de commitear se verifica en qué rama está el checkout, y antes de afirmar que un repo está al día o atrasado se hace `git fetch`.
 - Nunca `--no-verify` para esquivar un hook.
 
 ### Supabase
@@ -116,6 +118,6 @@ Formato, estados y flujo completos: `guarnold-hub/base-proyectos/docs/guides/tar
 
 ## Memoria
 
-- **Inicio**: leer `.agents/memory/learnings.md`. **Cierre**: preguntar si hay algo para guardar y, si lo hay, agregar una línea `- [AAAA-MM-DD] contexto: aprendizaje`.
+- **Inicio**: leer `.agents/memory/learnings.md`. **Cierre**: guardar por cuenta propia lo que cumple la regla (cierto solo en este repo; no datos de la máquina ni parches de configuración, que van en la configuración) como una línea `- [AAAA-MM-DD] contexto: aprendizaje`, y avisar en una línea qué se guardó. No se pregunta.
 - Qué no va a `learnings.md`: datos de la máquina o de una herramienta (alias, variables de entorno, PATH, un puerto ocupado por otra sesión) ni parches para un script roto que viene de la plantilla. Eso vale para todos los repos: se arregla en la herramienta, o se anota como comentario en la tarea de GuarNote que lo arregla. Acá va solo lo que es cierto de este repo.
 - Lo útil en cualquier proyecto va al hub.
