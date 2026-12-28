@@ -1,0 +1,154 @@
+name: PR a main
+
+# TODO lo que corre en un PR a `main`, en orden:
+#   1) «Preparar»: `main` integrado en la rama;
+#   2) las comprobaciones (`ci.yml`, que abre con gitleaks), sobre el commit que deja el paso 1;
+#   3) «Listo para main»: el ÚNICO check que exige la protección de `main`.
+#
+# 🔴 A `main` solo entra lo que tiene TODO en verde (regla del owner). ∴ «Listo para main» sale en verde solo si
+#    cada job de `needs` terminó en `success`: uno en rojo, cancelado o SALTEADO bloquea el merge.
+#    Un job nuevo del PR va acá y en `needs` de `resultado`, ⊥ en un workflow aparte: ese ⊥ bloquearía nada.
+#
+# ¿Por qué un estado publicado por API y ⊥ exigir los jobs directamente?
+#   - El merge de `main` lo pushea el `GITHUB_TOKEN` y GitHub ⊥ corre los workflows de ese push ∴ la cabeza del
+#     PR quedaría sin checks. El estado se publica sobre ESE commit, que es el que entra a `main` y el que se probó.
+#   - Un job requerido que se saltea por su `if`, GitHub lo cuenta como aprobado. Un estado que nadie publicó, no.
+#
+# 💸 Un push a `dev` ⊥ corre NADA en Actions (regla del owner, 2026-12-23): los minutos son limitados.
+#    🔗 guarnold-hub/base-proyectos/docs/guides/ci-minutos.md
+#
+# ⚠️ Sin `paths` ni `paths-ignore`: un workflow que ⊥ corre ⊥ publica nada.
+# ⚠️ Por el push del bot GitHub crea además una corrida sin jobs, que pide aprobación y termina en rojo. ⊥ es una
+#    falla y ⊥ hay que aprobarla ni re-ejecutarla: el estado que vale es «Listo para main».
+# ⚠️ Un PR abierto contra otra rama y pasado después a `main` ⊥ dispara nada: cerrarlo y reabrirlo.
+# ⚠️ Un PR de Dependabot o de un fork ⊥ recibe el estado ∴ queda bloqueado a propósito: se usa de base y sus
+#    cambios entran por `dev`.
+on:
+  pull_request:
+    branches: [main]
+
+# Por defecto, solo lectura. El job que pushea declara su propio permiso de escritura.
+permissions:
+  contents: read
+
+# De a uno por rama: un push nuevo cancela la corrida anterior, que ya ⊥ vale.
+# El actor va en el grupo por el merge de `main`: la corrida que GitHub crea por ese push cancelaría a esta.
+concurrency:
+  group: pr-${{ github.head_ref }}-${{ github.actor == 'github-actions[bot]' && 'bot' || 'persona' }}
+  cancel-in-progress: true
+
+jobs:
+  preparar:
+    name: Preparar
+    # Un PR desde un fork ⊥ puede escribir en la rama. Dependabot ⊥ gasta minutos: sus PRs se usan de base.
+    # El bot: ver `concurrency`.
+    if: >-
+      github.actor != 'dependabot[bot]' && github.actor != 'github-actions[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      statuses: write
+    outputs:
+      sha: ${{ steps.cabeza.outputs.sha }}
+    env:
+      TOKEN: ${{ github.token }}
+      EVENTO: ${{ github.event.pull_request.head.sha }}
+      API: ${{ github.api_url }}/repos/${{ github.repository }}/statuses
+      PENDIENTE: '{"state":"pending","context":"Listo para main","description":"Probando","target_url":"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}'
+    steps:
+      # Un verde anterior sobre este mismo commit (PR reabierto, re-ejecución) deja de valer apenas se vuelve a probar.
+      - name: «Listo para main» pendiente
+        run: |
+          curl -fsS --retry 3 -o /dev/null -X POST "$API/$EVENTO" -H "Authorization: Bearer $TOKEN" -d "$PENDIENTE"
+
+      - name: Checkout (historia completa)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # La rama del PR y ⊥ el merge de prueba: sobre ella se integra `main`.
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      # 🔴 Re-ejecutar una corrida VIEJA probaría la punta de hoy con los workflows de aquel commit, y
+      # daría un verde falso. Encima del commit que disparó la corrida solo puede haber commits de este job.
+      - name: ¿Esta corrida es la última?
+        run: |
+          ajenos=$(git log --format='%an' "$EVENTO..HEAD" --not origin/main | grep -vxF 'github-actions[bot]' || true)
+          if ! git merge-base --is-ancestor "$EVENTO" HEAD || [ -n "$ajenos" ]; then
+            echo "::error::La rama avanzó después de esta corrida: vale la del último push. Re-ejecutar esa, ⊥ esta."
+            exit 1
+          fi
+
+      # `main` se integra ACÁ ∴ lo que se prueba es exactamente lo que se mergea (la protección exige la rama al día).
+      - name: Integrar main
+        env:
+          RAMA: ${{ github.head_ref }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          antes=$(git rev-parse HEAD)
+
+          # 🔴 SIN `[skip ci]` en el mensaje: con un squash a `main` la marca queda en el cuerpo del commit, y
+          # GitHub saltea todo lo de `main`.
+          if ! git merge -q -m 'chore: integrar main' origin/main; then
+            echo "::error::main ⊥ se integra sola en $RAMA (conflicto). Hacer git merge origin/main en la PC, resolver y pushear."
+            exit 1
+          fi
+
+          if [ "$(git rev-parse HEAD)" = "$antes" ]; then echo "Nada que pushear"; exit 0; fi
+          # ⊥ se reintenta encima de un push ajeno: entraría código que esta corrida ⊥ vio.
+          if ! git push -q origin "HEAD:refs/heads/$RAMA"; then
+            echo "::error::⊥ se pudo pushear a $RAMA. Si entró otro push, vale la corrida de ese; si no, re-ejecutar esta."
+            exit 1
+          fi
+
+      # Con `main` integrado es el merge del bot; sin eso, el último de la rama. Es lo que se prueba y se mergea.
+      - name: Commit final del PR
+        id: cabeza
+        run: |
+          sha=$(git rev-parse HEAD)
+          curl -fsS --retry 3 -o /dev/null -X POST "$API/$sha" -H "Authorization: Bearer $TOKEN" -d "$PENDIENTE"
+          echo "sha=$sha" | tee -a "$GITHUB_OUTPUT"
+
+  # Gitleaks es el primer paso de `ci.yml`: escanea todo lo que `main` ⊥ tiene, hasta el commit final.
+  tests:
+    name: Comprobaciones
+    needs: preparar
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.preparar.outputs.sha }}
+
+  resultado:
+    # ⚠️ El job ⊥ se llama igual que el estado: salteado contaría como aprobado con ese nombre.
+    name: Resultado
+    needs: [preparar, tests]
+    # `always()`: también con un rojo o una cancelación, para que quede publicado y ⊥ solo «esperando».
+    if: >-
+      always() && github.actor != 'dependabot[bot]' && github.actor != 'github-actions[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Publicar «Listo para main»
+        env:
+          TOKEN: ${{ github.token }}
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+          # Si falló antes de tener el commit final, el rojo va sobre la cabeza que disparó la corrida.
+          SHA: ${{ needs.preparar.outputs.sha || github.event.pull_request.head.sha }}
+          API: ${{ github.api_url }}/repos/${{ github.repository }}/statuses
+          CORRIDA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          estado=success; detalle='Secretos, sintaxis e instalador en verde'
+          # Falla cerrado: vacío o cualquier cosa que ⊥ sea «success» es rojo.
+          [ -n "$RESULTADOS" ] || estado=failure
+          for r in $RESULTADOS; do [ "$r" = success ] || estado=failure; done
+          [ "$estado" = success ] || detalle='Algo falló, se canceló o se salteó: ver la corrida'
+          curl -fsS --retry 3 -o /dev/null -X POST "$API/$SHA" \
+            -H "Authorization: Bearer $TOKEN" -H 'Accept: application/vnd.github+json' \
+            -d "{\"state\":\"$estado\",\"context\":\"Listo para main\",\"description\":\"$detalle\",\"target_url\":\"$CORRIDA\"}"
+          echo "Listo para main: $estado en $SHA"
+          [ "$estado" = success ]

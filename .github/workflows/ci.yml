@@ -1,0 +1,90 @@
+name: CI
+
+# Secretos y la verificación de `AGENTS.md`: sintaxis de los scripts, el tema y `install.sh` sobre un HOME temporal.
+# Los llama `pr-main.yml` en el PR a `main`, siempre y enteros, también con cambios solo de docs.
+# 💸 Un push a `dev` ⊥ corre NADA. 🔗 guarnold-hub/base-proyectos/docs/guides/ci-minutos.md
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit a probar (el final del PR, con `main` integrado).
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# Grupo propio: llamado desde el PR, `github.workflow` sería el nombre de `pr-main.yml` ∴ los llamados se cancelarían
+# entre sí. Ahí manda la `concurrency` de `pr-main.yml`.
+concurrency:
+  group: ci-${{ inputs.ref && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  # sha256 de gitleaks_8.30.1_linux_x64.tar.gz, tomado de gitleaks_8.30.1_checksums.txt del release.
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  # ⊥ ponerle un `if` a un job de acá: salteado contaría como aprobado. Quién los corre lo decide el que llama.
+  verificar:
+    name: Secretos, sintaxis e instalador
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks recorre los commits que `main` no tiene
+          ref: ${{ inputs.ref }}
+
+      # Va primero y corta el job. Escanea TODO lo que `main` ⊥ tiene (⊥ el historial viejo). Binario oficial del
+      # release con sha256 fijado. Falsos positivos: por fingerprint, en `.gitleaksignore`.
+      - name: Secretos en lo que no está en main (gitleaks)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact --log-opts="origin/main..HEAD" .
+
+      - name: Sintaxis de bash
+        run: |
+          # De a uno: `bash -n a b c` solo revisa el primero.
+          for f in install.sh shell/omp.sh bash/.bashrc; do bash -n "$f"; done
+
+      - name: Sintaxis de PowerShell
+        shell: pwsh
+        run: |
+          $archivos = @(git ls-files '*.ps1')
+          if ($LASTEXITCODE -ne 0 -or $archivos.Count -eq 0) { Write-Host '::error::No se encontró ningún .ps1'; exit 1 }
+          $mal = 0
+          foreach ($f in $archivos) {
+            $errores = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f).Path, [ref]$null, [ref]$errores)
+            foreach ($e in $errores) { Write-Host "::error file=$f,line=$($e.Extent.StartLineNumber)::$($e.Message)"; $mal = 1 }
+            Write-Host "$f revisado"
+          }
+          exit $mal
+
+      - name: El tema parsea
+        run: python3 -m json.tool theme/guarnold-oh-my-posh.omp.json > /dev/null
+
+      # Sin red (`--skip-omp`) y sin tocar el HOME del runner. `install.ps1` ⊥ se corre: es solo de Windows.
+      - name: install.sh sobre un HOME temporal
+        run: |
+          export HOME="$(mktemp -d "$RUNNER_TEMP/home.XXXXXX")"
+          printf 'alias previo=ls\n' > "$HOME/.bashrc"
+          bloques() { grep -c '^#region guarnold-oh-my-posh' "$HOME/.bashrc" || true; }
+          bash install.sh --skip-omp
+          [ "$(bloques)" = 1 ]
+          bash -n "$HOME/.bashrc"
+          # El bloque carga un archivo que existe.
+          grep -F "$PWD/shell/omp.sh" "$HOME/.bashrc" > /dev/null
+          # Idempotente: la segunda corrida ⊥ cambia nada.
+          cp "$HOME/.bashrc" "$HOME/antes"
+          bash install.sh --skip-omp
+          cmp "$HOME/antes" "$HOME/.bashrc"
+          bash install.sh --uninstall
+          [ "$(bloques)" = 0 ]
+          grep -x 'alias previo=ls' "$HOME/.bashrc" > /dev/null

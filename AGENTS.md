@@ -96,6 +96,7 @@ install.ps1 · install.sh             idempotentes; escriben un bloque administr
 - Verificar = `bash -n install.sh shell/omp.sh bash/.bashrc`, correr ambos instaladores sobre una copia y renderizar con
   `oh-my-posh print primary --config theme/guarnold-oh-my-posh.omp.json [--terminal-width N]`.
   No hay linter ni tests configurados.
+- El PR a `main` (`.github/workflows/pr-main.yml`) corre gitleaks, `bash -n`, el parser de PowerShell sobre los `.ps1`, el JSON del tema e `install.sh` sobre un HOME temporal; `install.ps1` y el renderizado se prueban en la PC. Un push a `dev` no corre nada.
 
 ## Tareas → GuarNote
 
